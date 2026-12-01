@@ -219,7 +219,7 @@ fn auto(text : String, pattern : String) -> Int32 {
     if unique_chars.contains(pattern.code_unit_at(i)) {
       repeats += 1
     } else {
-      unique_chars.add(pattern.code_unit_at(i))
+      unique_chars.insert(pattern.code_unit_at(i))
     }
   }
   let repeat_ratio = Float::from_int(repeats) / Float::from_int(pattern_len)
