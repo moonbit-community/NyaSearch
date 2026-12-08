@@ -20,26 +20,56 @@ test "@xunyoyo/NyaSearch.search/empty_text" {
 }
 
 ///|
-test "panic @xunyoyo/NyaSearch.search/invalid_case_1" {
-  ignore(@xunyoyo/NyaSearch.search("hello", "")) // empty pattern
+test "@xunyoyo/NyaSearch.search/invalid_case_1" {
+  // empty pattern
+  debug_inspect(
+    Ok(@xunyoyo/NyaSearch.search("hello", "")) catch {
+      err => Err(err)
+    },
+    content="Err(EmptyPatternError(\"Empty search pattern is not allowed\"))",
+  )
 }
 
 ///|
-test "panic @xunyoyo/NyaSearch.search/invalid_case_2" {
-  ignore(@xunyoyo/NyaSearch.search("hello", "world", option="invalid")) // invalid option
+test "@xunyoyo/NyaSearch.search/invalid_case_2" {
+  // invalid option
+  debug_inspect(
+    Ok(@xunyoyo/NyaSearch.search("hello", "world", option="invalid")) catch {
+      err => Err(err)
+    },
+    content="Err(OptionChooseError(\"Invalid search algorithm option. Available options: 'auto', 'kmp', 'rabin_karp', 'boyer_moore'\"))",
+  )
 }
 
 ///|
-test "panic @xunyoyo/NyaSearch.search/invalid_case_3" {
-  ignore(@xunyoyo/NyaSearch.search("hello", "h", start=5, end=3)) // invalid range
+test "@xunyoyo/NyaSearch.search/invalid_case_3" {
+  // invalid range
+  debug_inspect(
+    Ok(@xunyoyo/NyaSearch.search("hello", "h", start=5, end=3)) catch {
+      err => Err(err)
+    },
+    content="Err(InvalidRangeError(\"Invalid search range: ensure start <= end and both are within text bounds\"))",
+  )
 }
 
 ///|
-test "panic @xunyoyo/NyaSearch.search/invalid_case_4" {
-  ignore(@xunyoyo/NyaSearch.search("hello", "h", start=-1, end=5)) // start negative
+test "@xunyoyo/NyaSearch.search/invalid_case_4" {
+  // start negative
+  debug_inspect(
+    Ok(@xunyoyo/NyaSearch.search("hello", "h", start=-1, end=5)) catch {
+      err => Err(err)
+    },
+    content="Err(InvalidRangeError(\"Invalid search range: ensure start <= end and both are within text bounds\"))",
+  )
 }
 
 ///|
-test "panic @xunyoyo/NyaSearch.search/invalid_case_5" {
-  ignore(@xunyoyo/NyaSearch.search("hello", "h", start=0, end=6)) // end exceeds length
+test "@xunyoyo/NyaSearch.search/invalid_case_5" {
+  // end exceeds length
+  debug_inspect(
+    Ok(@xunyoyo/NyaSearch.search("hello", "h", start=0, end=6)) catch {
+      err => Err(err)
+    },
+    content="Err(InvalidRangeError(\"Invalid search range: ensure start <= end and both are within text bounds\"))",
+  )
 }

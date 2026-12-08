@@ -92,12 +92,37 @@ test "search/range" {
 }
 
 ///|
-test "panic search/invalid" {
-  let _ = search("hello", "")
-  let _ = search("hello", "world", option="invalid")
-  let _ = search("hello", "h", start=5, end=3)
-  let _ = search("hello", "h", start=-1, end=5)
-  let _ = search("hello", "h", start=0, end=6)
+test "search/invalid" {
+  debug_inspect(
+    Ok(search("hello", "")) catch {
+      err => Err(err)
+    },
+    content="Err(EmptyPatternError(\"Empty search pattern is not allowed\"))",
+  )
+  debug_inspect(
+    Ok(search("hello", "world", option="invalid")) catch {
+      err => Err(err)
+    },
+    content="Err(OptionChooseError(\"Invalid search algorithm option. Available options: 'auto', 'kmp', 'rabin_karp', 'boyer_moore'\"))",
+  )
+  debug_inspect(
+    Ok(search("hello", "h", start=5, end=3)) catch {
+      err => Err(err)
+    },
+    content="Err(InvalidRangeError(\"Invalid search range: ensure start <= end and both are within text bounds\"))",
+  )
+  debug_inspect(
+    Ok(search("hello", "h", start=-1, end=5)) catch {
+      err => Err(err)
+    },
+    content="Err(InvalidRangeError(\"Invalid search range: ensure start <= end and both are within text bounds\"))",
+  )
+  debug_inspect(
+    Ok(search("hello", "h", start=0, end=6)) catch {
+      err => Err(err)
+    },
+    content="Err(InvalidRangeError(\"Invalid search range: ensure start <= end and both are within text bounds\"))",
+  )
 }
 
 ///|
@@ -114,20 +139,45 @@ test "search/pattern_not_found" {
 }
 
 ///|
-test "panic search/empty_pattern" {
-  ignore(search("hello world", ""))
+test "search/empty_pattern" {
+  debug_inspect(
+    Ok(search("hello world", "")) catch {
+      err => Err(err)
+    },
+    content="Err(EmptyPatternError(\"Empty search pattern is not allowed\"))",
+  )
 }
 
 ///|
-test "panic search/pattern_too_long" {
-  ignore(search("hello", "hello world"))
+test "search/pattern_too_long" {
+  debug_inspect(
+    Ok(search("hello", "hello world")) catch {
+      err => Err(err)
+    },
+    content="Err(PatternTooLongError(\"Search pattern cannot be longer than the text\"))",
+  )
 }
 
 ///|
-test "panic search/invalid_range" {
-  ignore(search("hello world", "world", start=5, end=1))
-  ignore(search("hello world", "world", start=-1, end=5))
-  ignore(search("hello world", "world", start=0, end=12))
+test "search/invalid_range" {
+  debug_inspect(
+    Ok(search("hello world", "world", start=5, end=1)) catch {
+      err => Err(err)
+    },
+    content="Err(InvalidRangeError(\"Invalid search range: ensure start <= end and both are within text bounds\"))",
+  )
+  debug_inspect(
+    Ok(search("hello world", "world", start=-1, end=5)) catch {
+      err => Err(err)
+    },
+    content="Err(InvalidRangeError(\"Invalid search range: ensure start <= end and both are within text bounds\"))",
+  )
+  debug_inspect(
+    Ok(search("hello world", "world", start=0, end=12)) catch {
+      err => Err(err)
+    },
+    content="Err(InvalidRangeError(\"Invalid search range: ensure start <= end and both are within text bounds\"))",
+  )
 }
 
 ///|
@@ -243,7 +293,7 @@ test "fuzzy_search/range" {
 }
 
 ///|
-test "panic fuzzy_search/invalid" {
+test "fuzzy_search/invalid" {
   let options = FuzzyOptions::{
     threshold: 0.7,
     max_distance: 2,
@@ -251,11 +301,26 @@ test "panic fuzzy_search/invalid" {
     max_results: 10,
   }
   // Test empty pattern
-  ignore(fuzzy_search("hello", "", options~))
+  debug_inspect(
+    Ok(fuzzy_search("hello", "", options~).length()) catch {
+      err => Err(err)
+    },
+    content="Err(EmptyPatternError(\"Empty search pattern is not allowed\"))",
+  )
   // Test invalid range
-  ignore(fuzzy_search("hello", "h", options~, start=5, end=3))
+  debug_inspect(
+    Ok(fuzzy_search("hello", "h", options~, start=5, end=3).length()) catch {
+      err => Err(err)
+    },
+    content="Err(InvalidRangeError(\"Invalid search range: ensure start <= end and both are within text bounds\"))",
+  )
   // Test invalid algorithm
-  ignore(fuzzy_search("hello", "h", algorithm="invalid", options~))
+  debug_inspect(
+    Ok(fuzzy_search("hello", "h", algorithm="invalid", options~).length()) catch {
+      err => Err(err)
+    },
+    content="Err(OptionChooseError(\"Invalid search algorithm option. Available options: 'auto', 'kmp', 'rabin_karp', 'boyer_moore'\"))",
+  )
 }
 
 ///|
@@ -282,25 +347,35 @@ test "fuzzy_search/extra" {
 }
 
 ///|
-test "panic fuzzy_search/boundary_case_empty_pattern" {
+test "fuzzy_search/boundary_case_empty_pattern" {
   let options = FuzzyOptions::{
     threshold: 0.7,
     max_distance: 2,
     case_sensitive: false,
     max_results: 10,
   }
-  ignore(fuzzy_search("hello world", "", options~))
+  debug_inspect(
+    Ok(fuzzy_search("hello world", "", options~).length()) catch {
+      err => Err(err)
+    },
+    content="Err(EmptyPatternError(\"Empty search pattern is not allowed\"))",
+  )
 }
 
 ///|
-test "panic fuzzy_search/boundary_case_invalid_range" {
+test "fuzzy_search/boundary_case_invalid_range" {
   let options = FuzzyOptions::{
     threshold: 0.7,
     max_distance: 2,
     case_sensitive: false,
     max_results: 10,
   }
-  ignore(fuzzy_search("hello world", "hello", options~, start=5, end=2))
+  debug_inspect(
+    Ok(fuzzy_search("hello world", "hello", options~, start=5, end=2).length()) catch {
+      err => Err(err)
+    },
+    content="Err(InvalidRangeError(\"Invalid search range: ensure start <= end and both are within text bounds\"))",
+  )
 }
 
 ///|
@@ -316,13 +391,17 @@ test "fuzzy_search/text_empty" {
 }
 
 ///|
-test "panic fuzzy_search/algorithm_error" {
+test "fuzzy_search/algorithm_error" {
   let options = FuzzyOptions::{
     threshold: 0.8,
     max_distance: 1,
     case_sensitive: true,
     max_results: 5,
   }
-  let result = fuzzy_search("12453", "Hello", algorithm="other", options~)
-  inspect(result.length(), content="0")
+  debug_inspect(
+    Ok(fuzzy_search("12453", "Hello", algorithm="other", options~).length()) catch {
+      err => Err(err)
+    },
+    content="Err(OptionChooseError(\"Invalid search algorithm option. Available options: 'auto', 'kmp', 'rabin_karp', 'boyer_moore'\"))",
+  )
 }
