@@ -18,7 +18,7 @@ fn levenshtein_distance_threshold(
     curr[0] = i
     let mut row_min = m + n
     for j = 1; j <= n; j = j + 1 {
-      if s.code_unit_at(i - 1) == t.code_unit_at(j - 1) {
+      if s[i - 1] == t[j - 1] {
         curr[j] = prev[j - 1]
       } else {
         curr[j] = 1 +
