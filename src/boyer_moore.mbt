@@ -10,7 +10,7 @@ fn boyer_moore(text : String, pattern : String) -> Int32 {
   let mut i = 0
   while i <= n - m {
     let mut j = m - 1
-    while j >= 0 && pattern.code_unit_at(j) == text.code_unit_at(i + j) {
+    while j >= 0 && pattern[j] == text[i + j] {
       j -= 1
     }
     if j < 0 {
@@ -18,7 +18,7 @@ fn boyer_moore(text : String, pattern : String) -> Int32 {
     } else {
       let bc_shift = bad_char_shift(
         bad_char,
-        text.code_unit_at(i + j).to_int().to_char().unwrap(),
+        text[i + j].to_int().to_char().unwrap(),
         j,
       )
       let gs_shift = good_suffix[j]
